@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Edit user')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="narrow">
+    <h1 th:text="'Edit user ' + ${user.username}">Edit user</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <form th:action="@{/admin/users/{id}(id=${user.id})}" method="post" class="stack">
+        <label>Username <input type="text" name="username" required th:value="${user.username}"></label>
+        <label>Display name <input type="text" name="displayName" required th:value="${user.displayName}"></label>
+        <label>E-mail <input type="email" name="email" th:value="${user.email}"></label>
+        <fieldset>
+            <legend>Roles</legend>
+            <label class="check" th:each="r : ${roles}">
+                <input type="checkbox" name="roles" th:value="${r}" th:checked="${user.hasRole(r)}">
+                <span th:text="${r}"></span>
+            </label>
+        </fieldset>
+        <label class="check"><input type="checkbox" name="active" value="true" th:checked="${user.active}"> Active (can log in)</label>
+        <p class="hint">Deactivated users keep their time entries. Role changes apply at the next login.</p>
+        <div class="row">
+            <button type="submit" class="primary">Save</button>
+            <a th:href="@{/admin/users}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

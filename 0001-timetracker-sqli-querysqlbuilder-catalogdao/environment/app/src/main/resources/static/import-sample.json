@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-01",
+      "start": "09:00",
+      "end": "12:30",
+      "client": "ACME Corp",
+      "project": "Website Relaunch",
+      "task": "Backend",
+      "description": "API for product search",
+      "billable": true
+    },
+    {
+      "date": "2026-12-01",
+      "duration": "1:15",
+      "client": "ACME Corp",
+      "project": "Website Relaunch",
+      "description": "Weekly meeting"
+    },
+    {
+      "date": "2026-12-02",
+      "durationMinutes": 45,
+      "client": "Internal",
+      "project": "Administration",
+      "billable": false
+    }
+  ]
+}

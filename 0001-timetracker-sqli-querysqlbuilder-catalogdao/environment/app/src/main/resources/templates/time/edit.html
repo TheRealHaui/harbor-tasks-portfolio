@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Edit entry')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="narrow">
+    <h1>Edit entry</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <p class="msg info" th:if="${entry.running()}">
+        This timer is still running. You can change project, task, description and billable flag;
+        times are set when you stop it.
+    </p>
+    <form th:action="@{/time/entries/{id}(id=${entry.id()})}" method="post" class="stack">
+        <label>Date <input type="date" name="workDate" th:value="${form['workDate']}" th:readonly="${entry.running()}" required></label>
+        <th:block th:replace="~{fragments :: projectTask(${form})}"></th:block>
+        <th:block th:unless="${entry.running()}">
+            <div class="row">
+                <label>From <input type="time" name="start" th:value="${form['start']}"></label>
+                <label>To <input type="time" name="end" th:value="${form['end']}"></label>
+                <label>or duration <input type="text" name="duration" size="6" placeholder="1:30" th:value="${form['duration']}"></label>
+            </div>
+            <p class="hint">Fill in from/to, or clear them and give a duration.</p>
+        </th:block>
+        <label>Description <textarea name="description" rows="3" maxlength="1000" th:text="${form['description']}"></textarea></label>
+        <label>Billable
+            <select name="billable">
+                <option value="true" th:selected="${form['billable'] == 'true'}">yes</option>
+                <option value="false" th:selected="${form['billable'] == 'false'}">no</option>
+            </select>
+        </label>
+        <p class="muted" th:text="'Source: ' + ${entry.source()}"></p>
+        <div class="row">
+            <button type="submit" class="primary">Save</button>
+            <a th:href="@{/time(date=${entry.workDate()})}">Cancel</a>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/time.js}"></script>
+</body>
+</html>

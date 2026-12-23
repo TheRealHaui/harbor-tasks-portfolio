@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' – TimeTracker'">TimeTracker</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+</head>
+<body>
+
+<nav th:fragment="nav" class="topnav">
+    <a class="brand" th:href="@{/time}">TimeTracker</a>
+    <a th:href="@{/time}">My time</a>
+    <a th:href="@{/time/import}">Import</a>
+    <a sec:authorize="hasAnyRole('ADMIN','EXPORTER')" th:href="@{/analysis}">Analysis &amp; export</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Users</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/catalog}">Clients &amp; projects</a>
+    <span class="spacer"></span>
+    <span class="who" sec:authorize="isAuthenticated()">
+        <span sec:authentication="principal.displayName">Name</span>
+        <a th:href="@{/account/password}">password</a>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button type="submit" class="link">log out</button>
+        </form>
+    </span>
+</nav>
+
+<div th:fragment="messages">
+    <div class="msg success" th:if="${success}" th:text="${success}">ok</div>
+    <div class="msg error" th:if="${errors}">
+        <ul>
+            <li th:each="e : ${errors}" th:text="${e}">error</li>
+        </ul>
+    </div>
+</div>
+
+<!-- project + task selects; task options are filtered by js/time.js -->
+<th:block th:fragment="projectTask(form)">
+    <label>Project
+        <select name="projectId" class="project-select" required>
+            <option value="">– choose –</option>
+            <option th:each="p : ${projects}" th:value="${p.id()}" th:text="${p.label()}"
+                    th:selected="${form != null and form['projectId'] == #strings.toString(p.id())}">project</option>
+        </select>
+    </label>
+    <label>Task
+        <select name="taskId" class="task-select">
+            <option value="">(none)</option>
+            <option th:each="t : ${tasks}" th:value="${t.id()}" th:text="${t.name()}" th:attr="data-project=${t.projectId()}"
+                    th:selected="${form != null and form['taskId'] == #strings.toString(t.id())}">task</option>
+        </select>
+    </label>
+</th:block>
+
+</body>
+</html>

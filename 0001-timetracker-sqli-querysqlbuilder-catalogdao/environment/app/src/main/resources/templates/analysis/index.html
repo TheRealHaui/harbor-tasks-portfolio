@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Analysis & export')}"></head>
+<body class="wide">
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="analysis" th:attr="data-saved-id=${savedId}">
+    <aside class="builder">
+        <section>
+            <h3>Saved exports</h3>
+            <div id="saved-list" class="saved-list"><em class="muted">loading…</em></div>
+        </section>
+
+        <section>
+            <h3>What</h3>
+            <div class="seg">
+                <label><input type="radio" name="mode" value="AGGREGATE" checked> Summary</label>
+                <label><input type="radio" name="mode" value="DETAIL"> Detail list</label>
+            </div>
+        </section>
+
+        <section data-mode="AGGREGATE">
+            <h3>Group by <small class="muted">(order matters)</small></h3>
+            <ol id="dims-selected" class="picked"></ol>
+            <div id="dims-available" class="chips"></div>
+            <label class="inline-label">Pivot (as columns)
+                <select id="pivot"></select>
+            </label>
+        </section>
+
+        <section data-mode="AGGREGATE">
+            <h3>Measures</h3>
+            <div id="measures" class="checks"></div>
+        </section>
+
+        <section data-mode="DETAIL">
+            <h3>Columns</h3>
+            <ol id="cols-selected" class="picked"></ol>
+            <div id="cols-available" class="chips"></div>
+        </section>
+
+        <section>
+            <h3>Period</h3>
+            <select id="period"></select>
+            <div id="custom-range" class="row compact" hidden>
+                <input type="date" id="from"> – <input type="date" id="to">
+            </div>
+        </section>
+
+        <section>
+            <h3>Filters</h3>
+            <details id="f-users"><summary>Users <span class="count"></span></summary><div class="filterbox"></div></details>
+            <details id="f-clients"><summary>Clients <span class="count"></span></summary><div class="filterbox"></div></details>
+            <details id="f-projects"><summary>Projects <span class="count"></span></summary><div class="filterbox"></div></details>
+            <details id="f-tasks"><summary>Tasks <span class="count"></span></summary><div class="filterbox"></div></details>
+            <label class="inline-label">Billable
+                <select id="billable">
+                    <option value="">all</option>
+                    <option value="true">only billable</option>
+                    <option value="false">only non-billable</option>
+                </select>
+            </label>
+            <div class="checks" id="sources">
+                <label><input type="checkbox" value="TIMER"> timer</label>
+                <label><input type="checkbox" value="MANUAL"> manual</label>
+                <label><input type="checkbox" value="IMPORT"> import</label>
+            </div>
+            <label class="inline-label">Description contains <input type="text" id="desc"></label>
+            <label class="inline-label" data-mode="AGGREGATE">Min. hours per group <input type="number" id="minHours" min="0" step="0.5"></label>
+        </section>
+
+        <section>
+            <h3>Rows</h3>
+            <label class="inline-label">Limit <input type="number" id="limit" min="1" placeholder="no limit"></label>
+            <button type="button" id="reset" class="link">reset everything</button>
+        </section>
+    </aside>
+
+    <section class="result">
+        <div class="toolbar">
+            <input type="text" id="title" placeholder="Title (used for exports)" value="Time report">
+            <button type="button" id="save" class="primary">Save</button>
+            <button type="button" id="save-as">Save as new…</button>
+            <span class="spacer"></span>
+            <span class="muted">Export:</span>
+            <button type="button" class="export" data-format="xlsx">Excel</button>
+            <button type="button" class="export" data-format="csv">CSV</button>
+            <button type="button" class="export" data-format="json">JSON</button>
+            <button type="button" class="export" data-format="pdf">PDF</button>
+        </div>
+
+        <div id="save-dialog" class="card save-dialog" hidden>
+            <label>Name <input type="text" id="save-name" maxlength="120"></label>
+            <label>Description <input type="text" id="save-desc"></label>
+            <label class="check"><input type="checkbox" id="save-shared"> Share with all admins and exporters</label>
+            <div class="row compact">
+                <button type="button" id="save-confirm" class="primary">Save</button>
+                <button type="button" id="save-cancel">Cancel</button>
+            </div>
+        </div>
+
+        <div id="current-saved" class="muted"></div>
+        <div id="errors" class="msg error" hidden></div>
+        <div id="info" class="muted"></div>
+        <div class="table-wrap">
+            <table id="result" class="grid result-table"></table>
+        </div>
+    </section>
+
+    <!-- file downloads go through a normal form post -->
+    <form id="export-form" method="post" th:action="@{/analysis/export}" hidden>
+        <input type="hidden" name="definition">
+        <input type="hidden" name="format">
+        <input type="hidden" name="title">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    </form>
+</main>
+<script th:src="@{/js/analysis.js}"></script>
+</body>
+</html>

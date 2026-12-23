@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Users</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div class="msg info" th:if="${newPassword}">
+        Temporary password for <strong th:text="${newPasswordUser}"></strong>:
+        <code class="password" th:text="${newPassword}"></code><br>
+        Hand it over securely. It is shown only once; the user must change it at first login.
+    </div>
+
+    <section class="card">
+        <table class="grid">
+            <thead>
+            <tr><th>Username</th><th>Name</th><th>E-mail</th><th>Roles</th><th>Status</th><th>Last login</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}" th:classappend="${!u.active} ? 'inactive'">
+                <td th:text="${u.username}"></td>
+                <td th:text="${u.displayName}"></td>
+                <td th:text="${u.email}"></td>
+                <td><span class="tag" th:each="r : ${u.roles}" th:text="${r}"></span></td>
+                <td th:text="${u.active} ? (${u.mustChangePassword} ? 'active (temp. password)' : 'active') : 'inactive'"></td>
+                <td th:text="${u.lastLoginAt != null} ? ${#temporals.format(u.lastLoginAt, 'dd.MM.yyyy HH:mm')} : 'never'"></td>
+                <td class="actions">
+                    <a th:href="@{/admin/users/{id}(id=${u.id})}">edit</a>
+                    <form th:action="@{/admin/users/{id}/reset-password(id=${u.id})}" method="post" class="inline"
+                          onsubmit="return confirm('Generate a new temporary password for this user?')">
+                        <button type="submit" class="link">reset password</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>New user</h2>
+        <form th:action="@{/admin/users}" method="post" class="stack narrow-form">
+            <label>Username <input type="text" name="username" required pattern="[a-zA-Z0-9._\-]{2,50}"
+                                   th:value="${newUser != null} ? ${newUser[0]}"></label>
+            <label>Display name <input type="text" name="displayName" required th:value="${newUser != null} ? ${newUser[1]}"></label>
+            <label>E-mail (optional) <input type="email" name="email" th:value="${newUser != null} ? ${newUser[2]}"></label>
+            <fieldset>
+                <legend>Roles</legend>
+                <label class="check" th:each="r : ${roles}">
+                    <input type="checkbox" name="roles" th:value="${r}" th:checked="${r.name() == 'USER'}">
+                    <span th:text="${r}"></span>
+                    <small th:switch="${r.name()}" class="muted">
+                        <span th:case="'USER'">– tracks own time</span>
+                        <span th:case="'ADMIN'">– manages users, clients, projects; analysis &amp; export</span>
+                        <span th:case="'EXPORTER'">– analysis &amp; export</span>
+                    </small>
+                </label>
+            </fieldset>
+            <label>Initial password (optional)
+                <input type="text" name="password" autocomplete="off" placeholder="leave empty to generate one">
+            </label>
+            <button type="submit" class="primary">Create user</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

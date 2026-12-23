@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My time')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <section class="card timer">
+        <h2>Timer</h2>
+        <div th:if="${running != null}" class="running">
+            <span class="pulse"></span>
+            <strong class="elapsed" th:attr="data-start=${running.startTime()}">0:00:00</strong>
+            <span th:text="${running.projectLabel()}">project</span>
+            <span class="muted" th:if="${running.description() != null}" th:text="'– ' + ${running.description()}"></span>
+            <span class="muted" th:text="'since ' + ${#temporals.format(running.startTime(), 'dd.MM. HH:mm')}"></span>
+            <form th:action="@{/time/timer/stop}" method="post" class="inline">
+                <button type="submit" class="danger">Stop</button>
+            </form>
+            <a th:href="@{/time/entries/{id}/edit(id=${running.id()})}">edit</a>
+        </div>
+        <form th:action="@{/time/timer/start}" method="post" class="row">
+            <th:block th:replace="~{fragments :: projectTask(${null})}"></th:block>
+            <label class="grow">Description <input type="text" name="description" maxlength="1000"></label>
+            <button type="submit" class="primary" th:text="${running != null} ? 'Switch' : 'Start'">Start</button>
+        </form>
+        <p class="hint" th:if="${running != null}">Starting a new timer stops the running one.</p>
+    </section>
+
+    <section class="card">
+        <h2>Add entry</h2>
+        <form th:action="@{/time/entries}" method="post" class="row">
+            <label>Date <input type="date" name="workDate" th:value="${form['workDate']}" required></label>
+            <th:block th:replace="~{fragments :: projectTask(${form})}"></th:block>
+            <label>From <input type="time" name="start" th:value="${form['start']}"></label>
+            <label>To <input type="time" name="end" th:value="${form['end']}"></label>
+            <label>or duration <input type="text" name="duration" size="6" placeholder="1:30" th:value="${form['duration']}"></label>
+            <label class="grow">Description <input type="text" name="description" maxlength="1000" th:value="${form['description']}"></label>
+            <label>Billable
+                <select name="billable">
+                    <option value="" th:selected="${form['billable'] == null or form['billable'] == ''}">project default</option>
+                    <option value="true" th:selected="${form['billable'] == 'true'}">yes</option>
+                    <option value="false" th:selected="${form['billable'] == 'false'}">no</option>
+                </select>
+            </label>
+            <button type="submit" class="primary">Add</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="weeknav">
+            <a th:href="@{/time(date=${week.previousWeek()})}">&laquo; previous</a>
+            <h2 th:text="'Week ' + ${#temporals.format(week.monday(), 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(week.monday().plusDays(6), 'dd.MM.yyyy')}">Week</h2>
+            <a th:href="@{/time(date=${week.nextWeek()})}">next &raquo;</a>
+            <a th:unless="${week.containsToday()}" th:href="@{/time}">this week</a>
+            <span class="spacer"></span>
+            <strong th:text="'Total ' + ${@fmt.hm(week.weekTotal())} + ' h'">Total</strong>
+        </div>
+
+        <table class="entries">
+            <th:block th:each="day : ${week.days()}">
+                <tr class="dayrow" th:classappend="${day == today} ? 'today'">
+                    <th colspan="5">
+                        <span th:text="${@fmt.weekday(day)} + ' ' + ${#temporals.format(day, 'dd.MM.')}">Mon</span>
+                    </th>
+                    <th class="num" th:text="${week.totalOn(day) > 0} ? ${@fmt.hm(week.totalOn(day))} : ''"></th>
+                    <th></th>
+                </tr>
+                <tr th:each="e : ${week.entriesOn(day)}" th:classappend="${e.running()} ? 'is-running'">
+                    <td class="time" th:text="${e.startTime() != null} ? ${#temporals.format(e.startTime(), 'HH:mm')} + '–' + (${e.endTime() != null} ? ${#temporals.format(e.endTime(), 'HH:mm')} : '…') : ''"></td>
+                    <td th:text="${e.projectLabel()}">project</td>
+                    <td class="desc" th:text="${e.description()}">desc</td>
+                    <td><span class="tag" th:unless="${e.billable()}">non-billable</span></td>
+                    <td><span class="tag light" th:text="${#strings.toLowerCase(e.source())}">source</span></td>
+                    <td class="num" th:text="${e.durationLabel()}">1:00</td>
+                    <td class="actions">
+                        <a th:href="@{/time/entries/{id}/edit(id=${e.id()})}">edit</a>
+                        <form th:action="@{/time/entries/{id}/delete(id=${e.id()})}" method="post" class="inline"
+                              onsubmit="return confirm('Delete this entry?')">
+                            <button type="submit" class="link danger-text">delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </th:block>
+        </table>
+    </section>
+</main>
+<script th:src="@{/js/time.js}"></script>
+</body>
+</html>

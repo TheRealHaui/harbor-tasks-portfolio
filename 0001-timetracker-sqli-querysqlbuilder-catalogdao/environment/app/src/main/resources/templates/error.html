@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Something went wrong <small th:text="${status}">500</small></h1>
+    <p th:if="${status == 403}">You don't have permission to open this page.</p>
+    <p th:if="${status == 404}">The page or record does not exist (anymore).</p>
+    <p th:if="${message != null and status != 500}" th:text="${message}"></p>
+    <p th:if="${status == 500}">An unexpected error happened. It has been logged – please tell your administrator what you were doing.</p>
+    <p><a th:href="@{/time}">Back to my time</a></p>
+</main>
+</body>
+</html>

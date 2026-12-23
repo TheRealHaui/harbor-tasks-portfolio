@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Clients & projects')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Clients, projects &amp; tasks</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <p>
+        <a th:unless="${showInactive}" th:href="@{/admin/catalog(showInactive=true)}">show inactive</a>
+        <a th:if="${showInactive}" th:href="@{/admin/catalog}">hide inactive</a>
+    </p>
+
+    <section class="card">
+        <h2>New client</h2>
+        <form th:action="@{/admin/catalog/clients}" method="post" class="row">
+            <label class="grow">Name <input type="text" name="name" required maxlength="200"></label>
+            <button type="submit" class="primary">Add client</button>
+        </form>
+    </section>
+
+    <section class="card client" th:each="c : ${clients}" th:classappend="${!c.active()} ? 'inactive'">
+        <form th:action="@{/admin/catalog/clients/{id}(id=${c.id()})}" method="post" class="row client-head">
+            <input type="text" name="name" th:value="${c.name()}" required class="h2-input">
+            <label class="check"><input type="checkbox" name="active" value="true" th:checked="${c.active()}"> active</label>
+            <button type="submit">Save</button>
+        </form>
+        <form th:action="@{/admin/catalog/clients/{id}/delete(id=${c.id()})}" method="post" class="inline right"
+              onsubmit="return confirm('Delete client? Only possible without projects.')">
+            <button type="submit" class="link danger-text">delete client</button>
+        </form>
+
+        <div class="project" th:each="p : ${projectsByClient.get(c.id())}" th:classappend="${!p.active()} ? 'inactive'">
+            <form th:action="@{/admin/catalog/projects/{id}(id=${p.id()})}" method="post" class="row">
+                <label class="grow">Project <input type="text" name="name" th:value="${p.name()}" required></label>
+                <label>Code <input type="text" name="code" size="8" th:value="${p.code()}"></label>
+                <label class="check"><input type="checkbox" name="billableDefault" value="true" th:checked="${p.billableDefault()}"> billable by default</label>
+                <label class="check"><input type="checkbox" name="active" value="true" th:checked="${p.active()}"> active</label>
+                <button type="submit">Save</button>
+            </form>
+            <form th:action="@{/admin/catalog/projects/{id}/delete(id=${p.id()})}" method="post" class="inline right"
+                  onsubmit="return confirm('Delete project and its tasks? Only possible without time entries.')">
+                <button type="submit" class="link danger-text">delete project</button>
+            </form>
+
+            <div class="tasks">
+                <th:block th:each="t : ${tasksByProject.get(p.id())}">
+                    <div th:if="${t.active() or showInactive}" class="task" th:classappend="${!t.active()} ? 'inactive'">
+                        <form th:action="@{/admin/catalog/tasks/{id}(id=${t.id()})}" method="post" class="row compact">
+                            <input type="text" name="name" th:value="${t.name()}" required>
+                            <label class="check"><input type="checkbox" name="active" value="true" th:checked="${t.active()}"> active</label>
+                            <button type="submit">Save</button>
+                        </form>
+                        <form th:action="@{/admin/catalog/tasks/{id}/delete(id=${t.id()})}" method="post" class="inline"
+                              onsubmit="return confirm('Delete task?')">
+                            <button type="submit" class="link danger-text">delete</button>
+                        </form>
+                    </div>
+                </th:block>
+                <form th:action="@{/admin/catalog/tasks}" method="post" class="row compact">
+                    <input type="hidden" name="projectId" th:value="${p.id()}">
+                    <input type="text" name="name" placeholder="new task" required>
+                    <button type="submit">Add task</button>
+                </form>
+            </div>
+        </div>
+
+        <form th:action="@{/admin/catalog/projects}" method="post" class="row new-project">
+            <input type="hidden" name="clientId" th:value="${c.id()}">
+            <label class="grow">New project <input type="text" name="name" required></label>
+            <label>Code <input type="text" name="code" size="8"></label>
+            <label class="check"><input type="checkbox" name="billableDefault" value="true" checked> billable by default</label>
+            <button type="submit">Add project</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

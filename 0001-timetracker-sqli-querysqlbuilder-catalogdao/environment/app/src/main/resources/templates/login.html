@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Login')}"></head>
+<body class="login-page">
+<main class="login-box">
+    <h1>TimeTracker</h1>
+    <div class="msg error" th:if="${param.error}">Wrong username or password, or the account is deactivated.</div>
+    <div class="msg success" th:if="${param.logout}">You have been logged out.</div>
+    <form th:action="@{/login}" method="post">
+        <label>Username <input type="text" name="username" autofocus autocomplete="username" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Log in</button>
+    </form>
+</main>
+</body>
+</html>

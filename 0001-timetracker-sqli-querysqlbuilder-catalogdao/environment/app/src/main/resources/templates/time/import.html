@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Import')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Import time entries (JSON)</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <div th:if="${result != null}">
+        <div class="msg success" th:if="${result.ok() and !result.dryRun()}"
+             th:text="'Imported ' + ${result.total()} + ' entries (' + ${@fmt.hm(result.totalSeconds())} + ' h). Import #' + ${result.batchId()} + '.'"></div>
+        <div class="msg info" th:if="${result.ok() and result.dryRun()}"
+             th:text="'Check passed: ' + ${result.total()} + ' entries (' + ${@fmt.hm(result.totalSeconds())} + ' h) would be imported. Nothing was saved.'"></div>
+        <div class="msg error" th:unless="${result.ok()}">
+            <strong>Nothing was imported.</strong> Fix these problems and try again:
+            <ul><li th:each="e : ${result.errors()}" th:text="${e}"></li></ul>
+        </div>
+    </div>
+
+    <section class="card">
+        <form th:action="@{/time/import}" method="post" enctype="multipart/form-data" class="stack">
+            <label>JSON file <input type="file" name="file" accept=".json,application/json"></label>
+            <label>… or paste JSON
+                <textarea name="json" rows="10" class="mono" th:text="${json}"
+                          placeholder='{"entries": [{"date": "2026-12-01", "start": "09:00", "end": "12:00", "client": "ACME", "project": "Website", "description": "..."}]}'></textarea>
+            </label>
+            <label class="check"><input type="checkbox" name="dryRun" value="true"> Only check, don't save</label>
+            <div class="row">
+                <button type="submit" class="primary">Import</button>
+                <a th:href="@{/time/import/sample.json}">Download sample file</a>
+            </div>
+        </form>
+        <p class="hint">
+            The import is all-or-nothing: if one entry is invalid, nothing is saved.
+            Client, project and task are matched by name (case-insensitive) and must exist.
+            Entries are added to <em>your</em> time sheet. Format details are in the user guide.
+        </p>
+    </section>
+
+    <section class="card" th:unless="${batches.isEmpty()}">
+        <h2>Previous imports</h2>
+        <table class="grid">
+            <thead><tr><th>#</th><th>When</th><th>File</th><th class="num">Entries</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${batches}">
+                <td th:text="${b.id()}"></td>
+                <td th:text="${#temporals.format(b.importedAt(), 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${b.fileName()}"></td>
+                <td class="num" th:text="${b.entryCount()}"></td>
+                <td>
+                    <form th:action="@{/time/import/{id}/undo(id=${b.id()})}" method="post" class="inline"
+                          onsubmit="return confirm('Remove all entries of this import?')">
+                        <button type="submit" class="link danger-text">undo</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
