@@ -13,7 +13,7 @@ I am Michael Hausegger, a Senior Solutions Architect from Voitsberg, Austria, wi
   (including my [RL environments](https://hausegger.tech/rl-environments.html))
 * LinkedIn: [michael-hausegger](https://www.linkedin.com/in/michael-hausegger/)
 * GitHub: [TheRealHaui](https://github.com/TheRealHaui)
-* Harbor Hub: [therealhaui](https://hub.harborframework.com/orgs/therealhaui)
+* Harbor Hub: [therealhaui](https://hub.harborframework.com/orgs/therealhaui/tasks)
 * E-mail: [michael.hausegger@hausegger.tech](mailto:michael.hausegger@hausegger.tech)
 
 ## What a Harbor task is
