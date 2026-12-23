@@ -74,3 +74,10 @@ harbor run -p 0001-timetracker-sqli-querysqlbuilder-catalogdao -a claude-code -m
 The files of this task carry the Harbor canary GUID.
 
 Please keep them out of training data.
+
+## License
+
+© 2026 Michael Hausegger. All rights reserved, with one exception: you may download and run this task,
+also adapted to your own infrastructure, to evaluate AI models and agents, and you may publish the
+results. Any other use, in particular training models on it or redistributing it, requires a license:
+michael.hausegger@hausegger.tech

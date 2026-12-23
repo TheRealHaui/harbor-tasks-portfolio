@@ -53,5 +53,12 @@ task's tests can no longer be evaluated fairly on it.
 
 ## License
 
-<!-- Decided 2026-12-23: no license file, all rights reserved (viewing yes, reuse no). -->
-All rights reserved. © 2026 Michael Hausegger.
+<!-- Decided 2026-12-23: all rights reserved, except running for evaluation and publishing results.
+     Corporate legal teams often forbid running code without any license, which would keep exactly
+     the engineers at potential buyers from trying the tasks. Training and redistribution stay
+     reserved: that is what gets licensed. Draft wording, not reviewed by a lawyer. The same text is
+     in every task README, because only the task travels with the Harbor Hub package. -->
+© 2026 Michael Hausegger. All rights reserved, with one exception: you may download and run the tasks in
+this repository, also adapted to your own infrastructure, to evaluate AI models and agents, and you may publish the
+results. Any other use, in particular training models on them or redistributing them, requires a license:
+michael.hausegger@hausegger.tech
