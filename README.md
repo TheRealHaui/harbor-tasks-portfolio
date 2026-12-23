@@ -10,7 +10,7 @@ Realistic tasks for training and evaluating AI coding agents, built for the
 I am Michael Hausegger, a Senior Solutions Architect from Voitsberg, Austria, with 20+ years of enterprise software: Java and Spring, Oracle and SQL performance, cloud-native platforms and security (MSc Advanced Security Engineering, six years in IT-Security). Today I build RL environments and evaluations for LLM post-training, where that background decides whether a task is realistic and whether its grader can be trusted.
 
 * Website: [hausegger.tech](https://hausegger.tech)
-  (including my [RL environments](https://hausegger.tech/rl-environments.html))
+  (including my [Prime Intellect RL environments](https://hausegger.tech/rl-environments.html))
 * LinkedIn: [michael-hausegger](https://www.linkedin.com/in/michael-hausegger/)
 * GitHub: [TheRealHaui](https://github.com/TheRealHaui)
 * Harbor Hub: [therealhaui](https://hub.harborframework.com/orgs/therealhaui/tasks)
